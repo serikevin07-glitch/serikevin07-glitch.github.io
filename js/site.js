@@ -376,7 +376,7 @@
     email.value = monEmail;
     const bt = el('button', 'Envoyer', 'principal');
     bt.type = 'submit';
-    const etat = el('p', 'Les messages arrivent dans l’administration du site.', 'message');
+    const etat = el('p', '', 'message');
     etat.id = 'm-etat';
     etat.setAttribute('role', 'status');
     f.append(bt, etat);
