@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Site privé pendant toute sa validation : les moteurs de recherche ne l'indexent pas. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<!-- Seuls ce site et la base Supabase d'IGTMAPSIG peuvent fournir du code, des styles, des images ou des données. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://euaqjitdvgijcsuzzwjj.supabase.co; connect-src https://euaqjitdvgijcsuzzwjj.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="theme-color" content="#0E4D3A">
+<title>IGTMAPSIG : accès réservé</title>
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/site.css?v=1">
+</head>
+<body>
+<!-- 1. La page d'accès : tout ce qu'un visiteur sans accès peut voir -->
+<div id="acces" class="acces">
+  <canvas id="globe-fond" class="globe-fond" width="1200" height="1200" aria-hidden="true"></canvas>
+  <main class="acces-centre">
+    <div class="carte-acces">
+      <div class="marque"><img src="img/logo.svg" width="48" height="48" alt=""><span>IGTMAPSIG</span></div>
+      <div>
+        <h1>Accès réservé</h1>
+        <p class="doux">Ce site est en cours de validation. Seules les personnes autorisées peuvent le consulter.</p>
+      </div>
+      <form id="f-connexion" class="formulaire" novalidate>
+        <label>Adresse e-mail<input id="a-email" type="email" autocomplete="email" placeholder="nom@exemple.com" required></label>
+        <label id="l-mdp">Mot de passe<input id="a-mdp" type="password" autocomplete="current-password"></label>
+        <button id="a-connexion" type="submit" class="principal">Se connecter</button>
+        <button id="a-demander" type="button" class="secondaire">Recevoir un code par e-mail</button>
+      </form>
+      <form id="f-code" class="formulaire" hidden novalidate>
+        <p id="c-explication" class="doux"></p>
+        <label>Code<input id="c-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label>
+        <button id="c-valider" type="submit" class="principal">Valider le code</button>
+        <button id="c-retour" type="button" class="lien">← Revenir</button>
+      </form>
+      <div id="f-refus" hidden>
+        <button id="r-deconnexion" type="button" class="secondaire">Se déconnecter</button>
+      </div>
+      <p id="a-message" class="message" role="status" aria-live="polite"></p>
+      <p class="doux petit">Pas d’inscription ici : l’accès est donné par l’administrateur du site.</p>
+    </div>
+  </main>
+  <footer class="pied-acces">IGTMAPSIG · projet étudiant. IGTMAPSIG n’est pas un produit officiel de l’IGT ni de l’Université Félix Houphouët-Boigny.</footer>
+</div>
+
+<!-- 2. Le site, pour une personne autorisée : tout son contenu vient de la base, après la connexion -->
+<div id="site" hidden>
+  <div class="bandeau">Version privée : merci de ne pas partager. Ce site n’est visible que par les personnes autorisées.</div>
+  <p id="note-admin" class="note-admin" hidden>Tu es connecté comme administrateur : tu vois exactement ce que voient les personnes autorisées (les textes validés).</p>
+  <header class="entete">
+    <div class="entete-dedans">
+      <div class="marque"><img src="img/logo.svg" width="40" height="40" alt=""><span>IGTMAPSIG</span></div>
+      <button id="b-menu" type="button" class="bouton-menu" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav id="nav" class="nav" aria-label="Sections du site"></nav>
+      <button id="b-deconnexion" type="button" class="bouton-deco">Se déconnecter</button>
+    </div>
+  </header>
+  <main id="contenu"></main>
+  <footer id="pied" class="pied"></footer>
+</div>
+<script src="js/supabase.js?v=1"></script>
+<script src="js/planete.js?v=1"></script>
+<script src="js/site.js?v=1"></script>
+</body>
+</html>

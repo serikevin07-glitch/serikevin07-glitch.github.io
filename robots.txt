@@ -1,0 +1,8 @@
+User-agent: *
+# Le site officiel est privé pendant sa validation. Sa page porte « noindex » : les moteurs de recherche
+# doivent pouvoir la lire pour ne pas l’indexer. Le reste (code, styles, images, polices) n’est pas à explorer.
+Disallow: /css/
+Disallow: /js/
+Disallow: /img/
+Disallow: /fonts/
+# L’application IGTMAPSIG (/sig-ci/) n’est pas touchée par ces règles.

@@ -1,0 +1,22 @@
+# Site officiel d’IGTMAPSIG
+
+Ce dépôt est le site officiel d’IGTMAPSIG, à l’adresse https://serikevin07-glitch.github.io/. L’application elle-même vit dans son propre dépôt, à l’adresse https://serikevin07-glitch.github.io/sig-ci/.
+
+Le site est **privé** pendant toute sa validation :
+
+- un visiteur sans accès ne voit que la page « Accès réservé » ;
+- les textes, les photos, les versions à télécharger et les coordonnées ne sont pas dans ce dépôt : ils viennent de la base Supabase après la connexion, et la base (règles RLS) ne donne que le contenu validé, aux seules personnes autorisées ;
+- la page porte la balise « noindex », et robots.txt écarte les moteurs de recherche du reste.
+
+On s’y connecte avec son mot de passe et sa double authentification (l’administrateur), ou avec un code reçu par e-mail (une personne autorisée). La session est gardée pour l’onglet seulement : elle se ferme avec lui, ou après 30 minutes sans activité. La clé écrite dans le code est la clé publique de Supabase : elle ne donne aucun droit à elle seule.
+
+## Les fichiers
+
+- `index.html` : la page (l’accès réservé, puis le site).
+- `css/site.css` : la mise en page.
+- `js/site.js` : la connexion et l’affichage du contenu venu de la base.
+- `js/planete.js` : la planète animée (contours des terres : Natural Earth, domaine public).
+- `js/supabase.js` : la bibliothèque de Supabase (licence MIT), la même que dans l’application.
+- `fonts/` : les polices Inter et Space Grotesk (licence SIL Open Font License 1.1, voir les fichiers LICENCE).
+- `img/` : le logo et les icônes d’IGTMAPSIG.
+- `robots.txt`, `404.html`, `.nojekyll` (GitHub Pages publie les fichiers tels quels).
