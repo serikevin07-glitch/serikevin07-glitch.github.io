@@ -148,7 +148,7 @@
     const main = $('contenu'), nav = $('nav');
     main.textContent = ''; nav.textContent = '';
     $('note-admin').hidden = !acces.admin;
-    main.appendChild(hero(S.accueil, !sections.length));
+    main.appendChild(hero(S.accueil, !sections.length, !!S.telechargement));
     let blanc = false;
     for (const s of sections) {
       if (s.cle === 'accueil' || s.cle === 'pied') continue;
@@ -175,7 +175,7 @@
     lancerVeille();
   }
   // L'accueil : surtitre, titre, chapeau, boutons ; la planète et les thèmes de la liste « - Nom : description »
-  function hero(s, vide) {
+  function hero(s, vide, installer) {
     const sec = el('section', null, 'hero');
     sec.id = 'accueil';
     const d = el('div', null, 'dedans');
@@ -196,7 +196,7 @@
     const boutons = el('div', null, 'boutons');
     const a1 = el('a', 'Ouvrir l’application', 'bouton-orange'); a1.href = APP; a1.rel = 'noopener';
     boutons.appendChild(a1);
-    if (!vide) { const a2 = el('a', 'Installer', 'bouton-clair'); a2.href = '#telechargement'; boutons.appendChild(a2); }
+    if (!vide && installer) { const a2 = el('a', 'Installer', 'bouton-clair'); a2.href = '#telechargement'; boutons.appendChild(a2); }
     t.appendChild(boutons);
     if (themes.length) t.appendChild(el('p', 'Survolez ou touchez la planète et les thèmes qui en sortent.', 'astuce'));
     d.appendChild(t);
