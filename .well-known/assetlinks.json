@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.serikevin07_glitch.igtmapsig",
+        "sha256_cert_fingerprints": ["3C:C3:6C:EB:55:09:56:63:AD:24:05:83:37:C0:EE:32:B9:B4:F1:1F:B0:48:BA:39:D9:6A:C7:DC:5F:AD:53:07"]
+      }
+    }]
