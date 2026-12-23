@@ -12,7 +12,9 @@
   const client = window.supabase.createClient(URL_BASE, CLE, {auth: {storageKey: 'igtmapsig-site-session', storage: window.sessionStorage,
     persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'implicit'}});
   const $ = id => document.getElementById(id);
-  const el = (tag, texte, classe) => { const e = document.createElement(tag); if (texte != null) e.textContent = texte; if (classe) e.className = classe; return e; };
+  // Les espaces françaises qui ne se coupent pas en fin de ligne : « mot », et avant : ; ! ? (et entre un nombre et Mo ou Ko)
+  const insecables = t => String(t).replace(/« /g, '«\u00A0').replace(/ ([»:;!?])/g, '\u00A0$1').replace(/(\d) (Mo|ko)\b/g, '$1\u00A0$2');
+  const el = (tag, texte, classe) => { const e = document.createElement(tag); if (texte != null) e.textContent = insecables(texte); if (classe) e.className = classe; return e; };
   const NAV = {presentation: 'Présentation', education: 'Éducation', pourquoi: 'Pourquoi', fonctionnement: 'Comment ça marche',
     telechargement: 'Télécharger', createur: 'Créateur', contact: 'Contact'};
   const GROUPES = {disponible: 'Disponibles', en_developpement: 'En développement', envisagee: 'Envisagées'};
@@ -264,7 +266,7 @@
       });
       dd.appendChild(etapes);
       if (d.fonctionnalites.length) {
-        dd.appendChild(el('h3', 'Les fonctionnalités'));
+        dd.appendChild(el('h3', 'Les fonctionnalités', 'titre-fonctions'));
         const g = el('div', null, 'groupes');
         for (const [cle, nom] of Object.entries(GROUPES)) {
           const f = d.fonctionnalites.filter(x => x.etat === cle);
@@ -437,7 +439,7 @@
       if (m.li) { if (!liste) { liste = el('ul'); frag.appendChild(liste); para = null; } liste.appendChild(el('li', m.li)); continue; }
       liste = null;
       if (!para) { para = el('p'); frag.appendChild(para); } else para.appendChild(document.createElement('br'));
-      para.appendChild(document.createTextNode(m.p));
+      para.appendChild(document.createTextNode(insecables(m.p)));
       if (avertir && /agrément/i.test(m.p)) para.className = 'avertissement';
     }
     return frag;
