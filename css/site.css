@@ -115,6 +115,7 @@ button,input,textarea{font:inherit}
 .groupe ul{margin:0;padding-left:20px;font-size:15px}
 .etat{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;align-self:flex-start}
 .etat.oui{background:#E3F1EA;color:#0E4D3A}.etat.non{background:#EFEBE1;color:#5A5446}
+.etat.neutre{background:#ECEFF1;color:#455A64}
 .telecharger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#0E4D3A;color:#fff;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;align-self:flex-start}
 .telecharger:hover{color:#fff;background:#0A3A2B}
 .empreinte{font-size:12px!important;color:#6B746F!important;word-break:break-all}

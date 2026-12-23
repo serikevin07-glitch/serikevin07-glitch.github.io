@@ -312,13 +312,18 @@
     sec.appendChild(dd);
     return sec;
   }
-  // Une plateforme du téléchargement : le bouton n'existe que pour une version validée dont le fichier est dans la base
+  // Une plateforme du téléchargement : le bouton n'existe que pour une version validée dont le fichier est dans la base.
+  // Sans fichier, Windows s'installe depuis Edge ou Chrome (bouton « 📲 Installer IGTMAPSIG » de l'app, version 3.20, essayé) ;
+  // l'iPhone passe par Safari, mais reste « non essayé » tant qu'aucune version iPhone n'est validée.
   function plateforme(x, versions) {
     const c = el('div', null, 'carte');
     const t = sansAccent(x.titre);
     const cle = /android/.test(t) ? 'android' : /windows/.test(t) ? 'windows' : /iphone|ipad/.test(t) ? 'iphone' : /navigateur|web/.test(t) ? 'web' : '';
     const v = versions.find(y => y.plateforme === cle);
-    c.appendChild(el('span', cle === 'web' || (v && (v.fichier || cle === 'iphone')) ? 'Disponible' : 'Pas encore disponible', 'etat ' + (cle === 'web' || v ? 'oui' : 'non')));
+    const parNavigateur = !(v && v.fichier) && (cle === 'windows' || cle === 'iphone');
+    const [etat, classe] = cle === 'web' || (v && (v.fichier || cle === 'iphone')) ? ['Disponible', 'oui']
+      : cle === 'windows' ? ['Depuis Edge ou Chrome', 'oui'] : cle === 'iphone' ? ['Non essayé', 'neutre'] : ['Pas encore disponible', 'non'];
+    c.appendChild(el('span', etat, 'etat ' + classe));
     c.appendChild(el('h3', x.titre));
     c.appendChild(corps(x));
     if (v && v.fichier) {
@@ -327,8 +332,9 @@
       bt.onclick = () => telecharger(v.fichier, bt);
       c.appendChild(bt);
       if (v.empreinte) c.appendChild(el('p', 'Empreinte SHA-256 : ' + v.empreinte, 'empreinte'));
-    } else if (cle === 'web') {
-      const a = el('a', 'Ouvrir l’application', 'telecharger'); a.href = APP; a.rel = 'noopener';
+    } else if (cle === 'web' || parNavigateur) {
+      const a = el('a', cle === 'windows' ? 'Ouvrir l’application pour l’installer' : cle === 'iphone' ? 'Ouvrir l’application dans Safari' : 'Ouvrir l’application', 'telecharger');
+      a.href = APP; a.rel = 'noopener';
       c.appendChild(a);
     }
     return c;
