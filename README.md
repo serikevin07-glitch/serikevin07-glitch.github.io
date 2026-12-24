@@ -16,6 +16,7 @@ On s’y connecte avec son mot de passe et sa double authentification (l’admin
 - `css/site.css` : la mise en page.
 - `js/site.js` : la connexion et l’affichage du contenu venu de la base.
 - `js/planete.js` : la planète animée (contours des terres : Natural Earth, domaine public).
+- `js/noel.js`, `js/noel-decor.js` et `css/noel.css` : les décorations de Noël, du 24 décembre au 2 janvier (les mêmes fichiers que dans l’application). Le bouton 🎄, en bas à droite, les coupe.
 - `js/supabase.js` : la bibliothèque de Supabase (licence MIT), la même que dans l’application.
 - `fonts/` : les polices Inter et Space Grotesk (licence SIL Open Font License 1.1, voir les fichiers LICENCE).
 - `img/` : le logo et les icônes d’IGTMAPSIG.
