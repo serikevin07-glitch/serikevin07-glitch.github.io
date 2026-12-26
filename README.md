@@ -15,6 +15,8 @@ On s’y connecte avec son mot de passe et sa double authentification (l’admin
 - `index.html` : la page (l’accès réservé, puis le site).
 - `css/site.css` : la mise en page.
 - `js/site.js` : la connexion et l’affichage du contenu venu de la base.
+- `js/tuto.js` : le tuto en vidéo, dans « Comment ça marche » : la vidéo complète et son sommaire sur un ordinateur, les petites vidéos de l’application sur un téléphone. Rien n’est téléchargé avant qu’on lance une vidéo.
+- `video/tuto.mp4` : la vidéo complète, couchée (4 min 19). Faite pour être montrée à tout le monde, elle n’a rien de privé : le personnage et les données sont inventés, et l’adresse du site n’y est pas.
 - `js/planete.js` : la planète animée (contours des terres : Natural Earth, domaine public).
 - `js/noel.js`, `js/noel-decor.js` et `css/noel.css` : les décorations de Noël, du 24 décembre au 2 janvier (les mêmes fichiers que dans l’application). Le bouton 🎄, en bas à droite, les coupe.
 - `js/supabase.js` : la bibliothèque de Supabase (licence MIT), la même que dans l’application.
