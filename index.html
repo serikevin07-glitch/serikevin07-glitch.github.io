@@ -12,18 +12,25 @@
 <title>IGTMAPSIG : accès réservé</title>
 <link rel="icon" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="css/site.css?v=3">
+<link rel="stylesheet" href="css/site.css?v=4">
 </head>
 <body>
-<!-- 1. La page d'accès : tout ce qu'un visiteur sans accès peut voir -->
-<div id="acces" class="acces">
+<!-- 1. La page d'accès : tout ce qu'un visiteur sans accès peut voir, tant que le site est privé.
+     « ouvre » : le temps de demander à la base si le site est public, la page ne dit encore ni oui, ni non. -->
+<div id="acces" class="acces ouvre">
   <canvas id="globe-fond" class="globe-fond" width="1200" height="1200" aria-hidden="true"></canvas>
   <main class="acces-centre">
+    <div class="ouverture" role="status">
+      <p id="o-texte">Ouverture…</p>
+      <p id="o-longue" class="ouverture-longue">C’est long&nbsp;: vérifiez la connexion, puis rechargez la page.</p>
+      <button id="o-encore" type="button" class="secondaire" hidden>Réessayer</button>
+      <noscript><p>Ce site a besoin de JavaScript pour s’afficher.</p></noscript>
+    </div>
     <div class="carte-acces">
       <div class="marque"><img src="img/logo.svg" width="48" height="48" alt=""><span>IGTMAPSIG</span></div>
       <div>
-        <h1>Accès réservé</h1>
-        <p class="doux">Ce site est en cours de validation. Seules les personnes autorisées peuvent le consulter.</p>
+        <h1 id="acces-titre">Accès réservé</h1>
+        <p id="acces-texte" class="doux">Ce site est en cours de validation. Seules les personnes autorisées peuvent le consulter.</p>
       </div>
       <form id="f-connexion" class="formulaire" novalidate>
         <label>Adresse e-mail<input id="a-email" type="email" autocomplete="email" placeholder="nom@exemple.com" required></label>
@@ -42,15 +49,17 @@
       </div>
       <p id="a-message" class="message" role="status" aria-live="polite"></p>
       <p class="doux petit">Pas d’inscription ici&nbsp;: l’accès est donné par l’administrateur du site.</p>
+      <button id="a-retour" type="button" class="lien" hidden>← Revenir au site</button>
     </div>
   </main>
   <footer class="pied-acces">IGTMAPSIG · projet étudiant. IGTMAPSIG n’est pas un produit officiel de l’IGT ni de l’Université Félix Houphouët-Boigny.</footer>
 </div>
 
-<!-- 2. Le site, pour une personne autorisée : tout son contenu vient de la base, après la connexion -->
+<!-- 2. Le site : tout son contenu vient de la base. Privé, elle ne le donne qu'aux personnes autorisées, après la connexion ;
+     public, elle le donne à tout le monde, sauf les coordonnées. -->
 <div id="site" hidden>
-  <div class="bandeau">Version privée&nbsp;: merci de ne pas partager. Ce site n’est visible que par les personnes autorisées.</div>
-  <p id="note-admin" class="note-admin" hidden>Tu es connecté comme administrateur&nbsp;: tu vois exactement ce que voient les personnes autorisées (les textes validés).</p>
+  <div id="bandeau" class="bandeau">Version privée&nbsp;: merci de ne pas partager. Ce site n’est visible que par les personnes autorisées.</div>
+  <div id="note-admin" class="note-admin" hidden><span id="note-texte"></span> <button id="b-apercu" type="button"></button></div>
   <header class="entete">
     <div class="entete-dedans">
       <div class="marque"><img src="img/logo.svg" width="40" height="40" alt=""><span>IGTMAPSIG</span></div>
@@ -65,8 +74,8 @@
 <script src="js/supabase.js?v=1"></script>
 <script src="js/planete.js?v=1"></script>
 <script src="js/tuto.js?v=1"></script>
-<script src="js/site.js?v=3"></script>
+<script src="js/site.js?v=4"></script>
 <!-- Les décorations de Noël, du 24 décembre au 2 janvier : les mêmes fichiers que dans l’application -->
-<script src="js/noel.js?v=1"></script>
+<script src="js/noel.js?v=2"></script>
 </body>
 </html>

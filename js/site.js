@@ -1,7 +1,9 @@
 // Le site officiel d'IGTMAPSIG, privé pendant sa validation.
-// Ce code ne contient aucun texte du site, aucune photo et aucun numéro : tout vient de la base Supabase, après la
-// connexion, et la base (RLS) ne donne le contenu validé qu'aux personnes autorisées. La clé ci-dessous est la clé
-// publique (« publishable ») : elle peut être lue par tout le monde, elle ne donne aucun droit à elle seule.
+// Ce code ne contient aucun texte du site, aucune photo et aucun numéro : tout vient de la base Supabase, et c'est elle
+// (RLS) qui décide. Site privé : elle ne donne le contenu validé qu'aux personnes autorisées, après la connexion. Site public
+// (réglage changé par l'administrateur seul, dans l'application) : elle le donne à tout le monde, sauf les coordonnées et les
+// messages. Le site ne décide de rien : sans compte, il demande les textes, et montre ce que la base veut bien donner.
+// La clé ci-dessous est la clé publique (« publishable ») : tout le monde peut la lire, elle ne donne aucun droit à elle seule.
 (() => {
   const URL_BASE = 'https://euaqjitdvgijcsuzzwjj.supabase.co';
   const CLE = 'sb_publishable_t5Dv92z4W5YtJ9qoN2gCIw_PI_6NTzC';
@@ -19,6 +21,7 @@
     telechargement: 'Télécharger', createur: 'Créateur', contact: 'Contact'};
   const GROUPES = {disponible: 'Disponibles', en_developpement: 'En développement', envisagee: 'Envisagées'};
   let emailCode = '', derniere = Date.now(), veille = null, arreterGlobeFond = null, arreterGlobeHero = null, monEmail = '';
+  let contenu = null, monAcces = null, estPublic = false, apercu = false; // monAcces : null pour un visiteur sans compte
 
   // ---------- Les messages ----------
   function dire(texte, genre) { const m = $('a-message'); m.textContent = texte || ''; m.className = 'message' + (genre ? ' ' + genre : ''); }
@@ -26,13 +29,19 @@
   const taille = o => (o >= 1048576 ? (o / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round((o || 0) / 1024)) + ' ko');
 
   // ---------- La page d'accès ----------
+  // Quand le site est public, cette page n'est plus qu'un « Espace privé » : on y vient par le lien du pied de page
   function montrerAcces(etape, message, genre) {
     $('site').hidden = true;
     $('acces').hidden = false;
+    $('acces').classList.remove('ouvre');
+    $('acces-titre').textContent = estPublic ? 'Espace privé' : 'Accès réservé';
+    $('acces-texte').textContent = insecables(estPublic ? 'Le site est ouvert à tous, sans compte. Ici se connectent seulement l’administrateur et les personnes autorisées.'
+      : 'Ce site est en cours de validation. Seules les personnes autorisées peuvent le consulter.');
+    $('a-retour').hidden = !estPublic || etape !== 'connexion';
     $('f-connexion').hidden = etape !== 'connexion';
     $('f-code').hidden = etape !== 'code' && etape !== 'totp';
     $('f-refus').hidden = etape !== 'refus';
-    document.title = 'IGTMAPSIG : accès réservé';
+    document.title = estPublic ? 'IGTMAPSIG : espace privé' : 'IGTMAPSIG : accès réservé';
     dire(message, genre);
     if (!arreterGlobeFond) arreterGlobeFond = Planete.demarrer($('globe-fond'));
     arreterVeille();
@@ -99,7 +108,8 @@
     }
     const {data: acces, error} = await client.rpc('site_mon_acces');
     if (error || !acces) return montrerAcces('refus', 'La vérification de ton accès n’a pas marché. Réessaie plus tard.', 'erreur');
-    if (!acces.autorise) {
+    estPublic = acces.public === true;
+    if (!acces.autorise && !estPublic) { // (site public : ce compte le lit comme tout le monde)
       const maintenant = Date.now();
       const raison = acces.fin && Date.parse(acces.fin) <= maintenant ? 'Ton accès au site est terminé depuis le ' + jour(acces.fin) + '.'
         : acces.debut && Date.parse(acces.debut) > maintenant ? 'Ton accès au site commencera le ' + jour(acces.debut) + '.'
@@ -112,14 +122,18 @@
   }
   async function deconnexion(message) {
     arreterVeille();
+    contenu = null; monAcces = null; monEmail = '';
+    quitterApercu();
     // « local » : seulement cette session du site ; les autres appareils et l'application restent connectés
     await client.auth.signOut({scope: 'local'}).catch(() => {});
-    $('contenu').textContent = '';
-    $('nav').textContent = '';
-    $('pied').textContent = '';
-    if (arreterGlobeHero) { arreterGlobeHero(); arreterGlobeHero = null; }
+    viderSite();
     $('f-code').dataset.mode = '';
     montrerAcces('connexion', message || 'Tu es déconnecté.', message ? 'erreur' : 'ok');
+  }
+
+  function viderSite() { // rien ne reste derrière la page d'accès : ni texte, ni vidéo qui joue, ni planète qui tourne
+    for (const id of ['contenu', 'nav', 'pied']) $(id).textContent = '';
+    if (arreterGlobeHero) { arreterGlobeHero(); arreterGlobeHero = null; }
   }
 
   // ---------- 30 minutes sans activité : déconnexion ----------
@@ -135,46 +149,85 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && veille) verifierVeille(); });
 
   // ---------- Le site ----------
-  async function afficherSite(acces) {
+  // Ce que la base veut bien donner. Les coordonnées ne sont demandées qu'avec un compte : la base les refuse aux visiteurs.
+  async function lireContenu(connecte) {
     const lire = q => q.then(r => { if (r.error) throw r.error; return r.data || []; });
-    let sections, fonctionnalites, versions, contact;
-    try {
-      [sections, fonctionnalites, versions, contact] = await Promise.all([
-        lire(client.from('site_sections').select('cle,ordre,titre,sous_titre,contenu,image,credit_image').eq('etat', 'valide').order('ordre')),
-        lire(client.from('site_fonctionnalites').select('nom,description,etat,ordre').eq('valide', true).order('ordre')),
-        lire(client.from('site_versions').select('plateforme,numero,fichier,empreinte,taille').eq('etat', 'validee').order('created_at', {ascending: false})),
-        lire(client.from('site_contact').select('email,telephone'))
-      ]);
-    } catch (e) { return montrerAcces('refus', 'Le contenu du site ne se charge pas. Réessaie plus tard.', 'erreur'); }
+    const [sections, fonctionnalites, versions, contact] = await Promise.all([
+      lire(client.from('site_sections').select('cle,ordre,titre,sous_titre,contenu,image,credit_image').eq('etat', 'valide').order('ordre')),
+      lire(client.from('site_fonctionnalites').select('nom,description,etat,ordre').eq('valide', true).order('ordre')),
+      lire(client.from('site_versions').select('plateforme,numero,fichier,empreinte,taille').eq('etat', 'validee').order('created_at', {ascending: false})),
+      connecte ? lire(client.from('site_contact').select('email,telephone')) : []
+    ]);
+    return {sections, fonctionnalites, versions, contact: contact[0]};
+  }
+  async function afficherSite(acces) {
+    try { contenu = await lireContenu(true); }
+    catch (e) { return montrerAcces('refus', 'Le contenu du site ne se charge pas. Réessaie plus tard.', 'erreur'); }
+    monAcces = acces;
+    quitterApercu();
+    dessinerSite();
+    lancerVeille();
+  }
+  // L'administrateur voit le site comme un visiteur le verra, le jour où il sera public : mêmes données (les textes validés), sans
+  // les coordonnées, sans le formulaire, sans le bandeau
+  function quitterApercu() { apercu = false; document.body.classList.remove('apercu'); }
+  function basculerApercu() {
+    apercu = !apercu;
+    document.body.classList.toggle('apercu', apercu);
+    dessinerSite();
+  }
+  function noteAdmin() {
+    $('note-admin').hidden = !(monAcces && monAcces.admin);
+    if ($('note-admin').hidden) return;
+    const cache = /noindex/.test((document.querySelector('meta[name="robots"]') || {}).content || ''); // la consigne aux moteurs de recherche
+    $('note-texte').textContent = insecables(apercu ? '👁 Aperçu : voici ce que voit un visiteur sans compte' + (estPublic ? '.' : ', le jour où le site est public. Aujourd’hui, il est encore privé.')
+      : estPublic ? '🌍 Le site est public : tout le monde le voit, sans tes coordonnées ni le formulaire.' + (cache ? ' 🔎 Les moteurs de recherche en sont encore écartés : une petite publication reste à faire.' : '')
+      : '🔒 Le site est privé. Tu es connecté comme administrateur : tu vois exactement ce que voient les personnes autorisées (les textes validés).'
+        + (cache ? '' : ' ⚠ La consigne « noindex » manque : les moteurs de recherche peuvent lire cette page.'));
+    $('b-apercu').textContent = apercu ? '↩ Quitter l’aperçu' : '👁 Voir comme un visiteur';
+  }
+  function dessinerSite() {
+    const {sections, fonctionnalites, versions} = contenu;
+    const visiteur = apercu || !(monAcces && monAcces.autorise); // ni coordonnées, ni formulaire
     const S = Object.fromEntries(sections.map(s => [s.cle, s]));
     const main = $('contenu'), nav = $('nav');
     main.textContent = ''; nav.textContent = '';
-    $('note-admin').hidden = !acces.admin;
+    fermerMenu();
+    $('bandeau').hidden = estPublic || apercu;
+    $('b-deconnexion').hidden = !monAcces || apercu;
+    noteAdmin();
     main.appendChild(hero(S.accueil, !sections.length, !!S.telechargement, !!S.fonctionnement && !!window.TutoVideo));
     let blanc = false;
     for (const s of sections) {
       if (s.cle === 'accueil' || s.cle === 'pied') continue;
-      const sec = section(s, {fonctionnalites, versions, contact: contact[0]});
+      const sec = section(s, {fonctionnalites, versions, contact: contenu.contact, visiteur});
       sec.classList.toggle('blanc', blanc);
       blanc = !blanc;
       main.appendChild(sec);
       if (NAV[s.cle]) { const a = el('a', NAV[s.cle]); a.href = '#' + s.cle; a.onclick = () => fermerMenu(); nav.appendChild(a); }
     }
-    const deco = el('button', 'Se déconnecter', 'deco-mobile');
-    deco.type = 'button'; deco.onclick = () => deconnexion();
-    nav.appendChild(deco);
+    if (monAcces && !apercu) {
+      const deco = el('button', 'Se déconnecter', 'deco-mobile');
+      deco.type = 'button'; deco.onclick = () => deconnexion();
+      nav.appendChild(deco);
+    }
     const pied = $('pied');
     pied.textContent = '';
     const dp = el('div', null, 'dedans');
     if (S.pied) dp.appendChild(rendre(S.pied.contenu));
     else dp.appendChild(el('p', 'IGTMAPSIG'));
+    if (!monAcces || apercu) { // un visiteur : la porte de l'administrateur et des personnes autorisées, discrète
+      const porte = el('button', 'Espace privé', 'lien-pied');
+      porte.type = 'button';
+      porte.onclick = () => { if (apercu) return basculerApercu(); viderSite(); montrerAcces('connexion'); };
+      dp.appendChild(porte);
+    }
     pied.appendChild(dp);
-    document.title = 'IGTMAPSIG : site officiel (version privée)';
+    document.title = apercu ? 'IGTMAPSIG : aperçu visiteur' : 'IGTMAPSIG : site officiel' + (estPublic ? '' : ' (version privée)');
     $('acces').hidden = true;
     $('site').hidden = false;
     if (arreterGlobeFond) { arreterGlobeFond(); arreterGlobeFond = null; }
     window.scrollTo(0, 0);
-    lancerVeille();
   }
   // L'accueil : surtitre, titre, chapeau, boutons ; la planète et les thèmes de la liste « - Nom : description »
   function hero(s, vide, installer, video) {
@@ -301,8 +354,7 @@
     } else if (s.cle === 'contact') {
       dd.appendChild(titre);
       dd.appendChild(rendre(s.contenu));
-      dd.appendChild(coordonnees(d.contact));
-      dd.appendChild(formulaireContact());
+      if (!d.visiteur) dd.append(coordonnees(d.contact), formulaireContact()); // la base n'accepte les messages que des personnes autorisées
     } else {
       const deux = el('div', null, 'deux');
       const t = el('div', null, 'texte');
@@ -432,16 +484,28 @@
     return res.map(x => x.join(' '));
   }
   const lignesListe = b => b.morceaux.filter(m => m.li).map(m => m.li);
+  // Une adresse e-mail écrite dans un texte se touche ; le reste est toujours mis en texte
+  function ajouterTexte(e, t) {
+    let fin = 0;
+    for (const m of t.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g)) {
+      e.appendChild(document.createTextNode(insecables(t.slice(fin, m.index))));
+      const a = el('a', m[0]); a.href = 'mailto:' + m[0];
+      e.appendChild(a);
+      fin = m.index + m[0].length;
+    }
+    e.appendChild(document.createTextNode(insecables(t.slice(fin))));
+    return e;
+  }
   // Les paragraphes et listes d'un bloc
   function corps(b, avertir) {
     const frag = document.createDocumentFragment();
     let para = null, liste = null;
     for (const m of b.morceaux) {
       if (m.vide) { para = null; liste = null; continue; }
-      if (m.li) { if (!liste) { liste = el('ul'); frag.appendChild(liste); para = null; } liste.appendChild(el('li', m.li)); continue; }
+      if (m.li) { if (!liste) { liste = el('ul'); frag.appendChild(liste); para = null; } liste.appendChild(ajouterTexte(el('li'), m.li)); continue; }
       liste = null;
       if (!para) { para = el('p'); frag.appendChild(para); } else para.appendChild(document.createElement('br'));
-      para.appendChild(document.createTextNode(insecables(m.p)));
+      ajouterTexte(para, m.p);
       if (avertir && /agrément/i.test(m.p)) para.className = 'avertissement';
     }
     return frag;
@@ -467,9 +531,33 @@
   $('c-retour').onclick = () => { $('f-code').dataset.mode === 'totp' ? deconnexion('Connexion annulée.') : montrerAcces('connexion'); };
   $('r-deconnexion').onclick = () => deconnexion();
   $('b-deconnexion').onclick = () => deconnexion();
+  $('b-apercu').onclick = basculerApercu;
+  $('a-retour').onclick = () => ouvrir();
+  $('o-encore').onclick = () => ouvrir();
+  window.addEventListener('online', () => { if (!$('o-encore').hidden) ouvrir(); }); // le réseau revient : on réessaie tout seul
 
-  // ---------- Au chargement : une session de cet onglet ? ----------
-  window.SiteOfficiel = {etat: () => ({connecte: !$('site').hidden, veille: !!veille, derniere})}; // pour les essais
-  client.auth.getSession().then(({data}) => { if (data && data.session) apresConnexion(); else montrerAcces('connexion'); })
-    .catch(() => montrerAcces('connexion'));
+  // ---------- Au chargement : une session de cet onglet, sinon le site s'il est public, sinon la page d'accès ----------
+  function ouverture(panne) { // panne : on ne sait pas si le site est public ou privé, donc on ne dit ni l'un ni l'autre
+    $('site').hidden = true;
+    $('acces').hidden = false;
+    $('acces').classList.add('ouvre');
+    $('o-texte').textContent = panne ? insecables('Le site ne répond pas : vérifiez la connexion.') : 'Ouverture…';
+    $('o-longue').hidden = panne;
+    $('o-encore').hidden = !panne;
+  }
+  async function ouvrir() {
+    ouverture(false);
+    const {data} = await client.auth.getSession().catch(() => ({data: null}));
+    if (data && data.session) return apresConnexion();
+    let lu;
+    try { lu = await lireContenu(false); } catch (e) { return ouverture(true); }
+    estPublic = lu.sections.length > 0; // site privé : la base ne donne rien à un visiteur
+    if (!estPublic) return montrerAcces('connexion');
+    contenu = lu; monAcces = null;
+    quitterApercu();
+    dessinerSite();
+  }
+  window.SiteOfficiel = {etat: () => ({connecte: !$('site').hidden && !!monAcces, visible: !$('site').hidden, public: estPublic, apercu, veille: !!veille, derniere})}; // pour les essais
+  arreterGlobeFond = Planete.demarrer($('globe-fond')); // la planète tourne pendant l'ouverture
+  ouvrir();
 })();
