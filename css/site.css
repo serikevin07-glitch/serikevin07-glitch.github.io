@@ -127,6 +127,10 @@ button,input,textarea{font:inherit}
 .groupe{flex:1 1 260px;background:#F6F4EE;border-radius:18px;padding:22px}
 .groupe h3{font-size:17px}
 .groupe ul{margin:0;padding-left:20px;font-size:15px}
+/* Une longue liste prend toute la largeur, en colonnes ; les petites restent côte à côte, en dessous */
+.groupe:has(li:nth-child(9)){flex-basis:100%}
+.groupe:has(li:nth-child(9)) ul{columns:3 270px;column-gap:36px}
+.groupe li{break-inside:avoid}
 .etat{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;align-self:flex-start}
 .etat.oui{background:#E3F1EA;color:#0E4D3A}.etat.non{background:#EFEBE1;color:#5A5446}
 .etat.neutre{background:#ECEFF1;color:#455A64}
